@@ -1,0 +1,80 @@
+version: '3.8'
+services:
+  mysql:
+    image: mysql:8
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: courier_db
+    ports:
+      - "3306:3306"
+    networks:
+      - scms-net
+
+  eureka:
+    build: ./SCMS2-EurekaServer
+    container_name: eureka
+    ports:
+      - "8761:8761"
+    depends_on:
+      - mysql
+    networks:
+      - scms-net
+
+  gateway:
+    build: ./SCMS3-ApiGateway
+    container_name: gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - eureka
+    networks:
+      - scms-net
+
+  auth:
+    build: ./SCMS1-AuthService
+    container_name: auth
+    ports:
+      - "8081:8081"
+    depends_on:
+      - eureka
+      - mysql
+    networks:
+      - scms-net
+
+  delivery:
+    build: ./SCMS4-DeliveryService
+    container_name: delivery
+    ports:
+      - "8082:8082"
+    depends_on:
+      - eureka
+      - mysql
+    networks:
+      - scms-net
+
+  tracking:
+    build: ./SCMS5-TrackingService
+    container_name: tracking
+    ports:
+      - "8083:8083"
+    depends_on:
+      - eureka
+      - mysql
+    networks:
+      - scms-net
+
+  admin:
+    build: ./SCMS6-AdminService
+    container_name: admin
+    ports:
+      - "8084:8084"
+    depends_on:
+      - eureka
+      - mysql
+    networks:
+      - scms-net
+
+networks:
+  scms-net:
+    driver: bridge

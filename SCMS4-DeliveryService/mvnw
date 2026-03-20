@@ -1,0 +1,2 @@
+#!/usr/bin/env sh
+echo 'Maven Wrapper placeholder. Use mvn if installed.'
